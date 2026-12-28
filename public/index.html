@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rivers State Citizen Connect prototype</title>
+<meta name="claude:search" content="A clickable prototype of a citizen communication and service platform for a Nigerian state. Residents report a problem, track it by reference number, browse a service directory and read emergency alerts; officials see a dashboard of cases, escalations and satisfaction by ministry and local government area. Deep green government-style design with sample data only. Similar to a 311 or citizen complaints portal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1714);--ink:light-dark(#10221d,#e8f1ec);--soft:light-dark(#4a5e57,#a8bcb4);
+--line:light-dark(#d9e3de,#26372f);--panel:light-dark(#f3f7f4,#14221d);
+--deep:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--amber:light-dark(#a86400,#ffc46b);--ok:light-dark(#1f7a3a,#7fd69a);
+--accent:light-dark(#00463c,#bfe89a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(24px,3vw,32px)}h3{font-size:18px}
+a{color:inherit}
+.scroll{overflow-x:auto}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+header{background:var(--deep);color:#fff}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-block:14px}
+.brand{display:flex;align-items:center;gap:10px;font-family:"Inter Tight";font-weight:700;font-size:19px;text-decoration:none}
+.mark{width:34px;height:34px;border-radius:9px;background:var(--lime);display:grid;place-items:center}
+.sample{font-size:13px;background:rgba(255,255,255,.12);border-radius:99px;padding:3px 10px;color:var(--lime)}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav a{color:#fff;text-decoration:none;padding:10px 14px;border-radius:10px;font-weight:500;font-size:15px;min-height:44px;display:flex;align-items:center}
+nav a[aria-current=page]{background:var(--lime);color:var(--deep)}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.hero{padding-block:40px 48px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:32px;align-items:center}
+.hero p{color:var(--lime);font-size:18px;max-width:52ch;margin:14px 0 0}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.act{background:var(--lime);color:var(--deep);border-radius:16px;padding:18px;text-decoration:none;min-height:116px;display:flex;flex-direction:column;justify-content:space-between}
+.act b{font-family:"Inter Tight";font-size:20px}.act span{font-size:14px}
+.act.alert{background:var(--coral);color:#2a0d07}
+main{padding-block:32px 56px}
+.view{display:none}.view.on{display:block}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.card{border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--bg)}
+.panel{background:var(--panel);border-radius:16px;padding:20px}
+.muted{color:var(--soft)}.small{font-size:14px}
+label{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
+input,select,textarea{font:inherit;font-size:16px;width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+textarea{min-height:110px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:10px 18px;border-radius:10px;border:0;background:light-dark(#00463c,#bfe89a);color:light-dark(#fff,#0d1714);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:8px 14px;min-height:40px;cursor:pointer;font-size:15px;background:var(--bg);color:var(--ink);font-weight:500}
+.chip[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
+.pill{display:inline-block;font-size:13px;font-weight:600;border-radius:99px;padding:2px 10px;background:var(--panel)}
+.p1{background:var(--coral);color:#2a0d07}.p2{background:light-dark(#ffe2b3,#5a3c00);color:light-dark(#5a3200,#ffd99a)}
+.st-res{background:light-dark(#dff3e4,#123b22);color:var(--ok)}
+.st-esc{background:light-dark(#ffe0da,#4a1b12);color:light-dark(#9a2410,#ff9d8c)}
+.timeline{list-style:none;padding:0;margin:16px 0 0;border-left:3px solid var(--line)}
+.timeline li{padding:0 0 16px 18px;position:relative}
+.timeline li::before{content:"";position:absolute;left:-9px;top:6px;width:15px;height:15px;border-radius:50%;background:var(--bg);border:3px solid var(--accent)}
+.timeline li.esc::before{border-color:var(--coral)}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}
+.bar i.late{background:var(--coral)}
+.ussd{font:14px/1.5 ui-monospace,Menlo,monospace;background:#0d1714;color:#cfe8d8;border-radius:14px;padding:16px;white-space:pre-wrap}
+.wa{background:light-dark(#e9f6ee,#10261b);border-radius:14px;padding:14px;display:grid;gap:8px;font-size:14px}
+.wa p{margin:0;padding:8px 12px;border-radius:12px;max-width:85%;background:var(--bg)}
+.wa p.me{justify-self:end;background:light-dark(#d4f3c4,#1d4a2a)}
+.dir{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-top:18px}
+.dir .card h3{margin-bottom:6px}
+.dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px;margin:10px 0 0}.dl dt{color:var(--soft)}.dl dd{margin:0}
+.alerts{display:grid;gap:14px;margin-top:18px}
+.alrt{border-left:6px solid var(--accent);background:var(--panel);border-radius:12px;padding:16px 18px}
+.alrt.sev-h{border-color:var(--coral)}.alrt.sev-m{border-color:var(--amber)}
+.alrt h3{margin:4px 0 6px}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border-block:2px solid var(--ink);margin:20px 0 28px}
+.kpi{padding:16px 14px;border-left:1px solid var(--line)}.kpi:first-child{border-left:0;padding-left:0}
+.kpi b{display:block;font-family:"Inter Tight";font-size:clamp(28px,3.4vw,40px);line-height:1.05}
+.kpi span{font-size:14px;color:var(--soft)}
+.kpi.warn b{color:light-dark(#c2381f,#ff8a76)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--soft);font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.click{cursor:pointer}tr.click:hover{background:var(--panel)}
+.lga{display:grid;grid-template-columns:9.5em minmax(0,1fr) 2.5em;gap:8px;align-items:center;font-size:14px;padding:3px 0}
+.lga .bar{height:14px;border-radius:4px}.lga .bar i{border-radius:4px}
+.dash-head{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:end}
+.sec{margin-top:32px}
+dialog{border:0;border-radius:18px;padding:0;max-width:640px;width:calc(100% - 32px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(0,20,15,.55)}
+.dlg{padding:22px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:12px 18px;border-radius:12px;display:none;z-index:9;max-width:90vw}
+.success{background:var(--lime);color:var(--deep);border-radius:16px;padding:20px;margin-top:16px}
+.success b.ref{font-family:"Inter Tight";font-size:26px;display:block;margin:4px 0}
+footer{border-top:1px solid var(--line);padding-block:20px;color:var(--soft);font-size:14px}
+@media(max-width:860px){.hero,.grid2{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi{border-left:0;padding-left:0;border-top:1px solid var(--line)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}.lga{grid-template-columns:7.5em minmax(0,1fr) 2.2em}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <a class="brand" href="#home"><span class="mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M2 13c3-3 5 3 8 0s5 3 8 0" fill="none" stroke="#00463c" stroke-width="2.4" stroke-linecap="round"/><path d="M2 8c3-3 5 3 8 0s5 3 8 0" fill="none" stroke="#00463c" stroke-width="2.4" stroke-linecap="round"/></svg></span>Citizen Connect <span class="sample">Prototype · sample data</span></a>
+    <nav aria-label="Main">
+      <a href="#report">Report</a><a href="#track">Track</a><a href="#directory">Services</a><a href="#alerts">Alerts</a><a href="#dashboard">Government dashboard</a>
+    </nav>
+  </div>
+  <div class="wrap hero" id="hero">
+    <div>
+      <h1>Report a problem to the State and see it through to the end.</h1>
+      <p>One reference number for every complaint, whether you start here, in the app, on WhatsApp or by USSD on any phone. Every case has an owner and a deadline, and it climbs to the Governor's Office if it stalls.</p>
+    </div>
+    <div class="acts">
+      <a class="act" href="#report"><b>Report a problem</b><span>Roads, water, drainage, refuse, health, schools</span></a>
+      <a class="act" href="#track"><b>Track my case</b><span>Enter your reference number</span></a>
+      <a class="act" href="#directory"><b>Find a service</b><span>Offices, hours, documents, fees</span></a>
+      <a class="act alert" href="#alerts"><b id="alertCount">Alerts</b><span>Flood, health and road notices by LGA</span></a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- HOME -->
+  <section class="view" id="v-home">
+    <div class="grid2">
+      <div class="card">
+        <h2>The same case on any phone</h2>
+        <p class="muted">A resident without data can report and track by USSD and SMS. With WhatsApp, the assistant helps them describe the problem before it is filed.</p>
+        <div class="grid2" style="margin-top:12px">
+          <div class="ussd" aria-label="USSD menu example">Citizen Connect (sample)
+1 Report a problem
+2 Track my case
+3 Alerts for my LGA
+4 Find a service
+0 Help
+
+Short code: to be assigned by NCC</div>
+          <div class="wa" aria-label="WhatsApp chat example">
+            <p class="me">The drain on our street is blocked and the road floods when it rains</p>
+            <p>Sorry about that. Which LGA and ward is this in? You can also share your location.</p>
+            <p class="me">Obio/Akpor, near the market</p>
+            <p>Thanks. I'll file this as Drainage and flooding with the Ministry of Environment. Shall I submit it?</p>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Latest alerts</h2>
+        <div id="homeAlerts" class="alerts"></div>
+        <p class="small muted" style="margin-top:12px">Life-threatening emergency? Call 112.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- REPORT -->
+  <section class="view" id="v-report">
+    <div class="grid2">
+      <form id="reportForm" class="card" novalidate>
+        <h2>Report a problem</h2>
+        <p class="muted small">It goes straight to the office responsible, and you get a reference number.</p>
+        <label>What is the problem about?</label>
+        <div class="chips" id="catChips" role="group" aria-label="Category"></div>
+        <div class="grid2" style="gap:14px">
+          <div><label for="fLga">LGA</label><select id="fLga" required></select></div>
+          <div><label for="fWard">Ward, street or landmark</label><input id="fWard" placeholder="For example, near the market"></div>
+        </div>
+        <label for="fDesc">Describe the problem</label>
+        <textarea id="fDesc" placeholder="What is wrong, since when, and who it affects"></textarea>
+        <label for="fPhoto">Photo (optional)</label>
+        <input id="fPhoto" type="file" accept="image/*">
+        <label for="fPhone">Phone number for updates (optional)</label>
+        <input id="fPhone" inputmode="tel" placeholder="Leave empty to report anonymously">
+        <label class="row" style="font-weight:500;gap:8px"><input id="fRisk" type="checkbox" style="width:auto;min-height:auto"> Someone's life or safety is at risk right now</label>
+        <p id="formErr" class="small" style="color:var(--coral);min-height:1.4em;margin:8px 0"></p>
+        <button type="submit">Submit report</button>
+      </form>
+      <div>
+        <div class="panel">
+          <h3>Where it goes</h3>
+          <p id="routePreview" class="muted" style="margin:8px 0 0">Pick a category to see which office will own your case and how fast it should be resolved.</p>
+        </div>
+        <div id="reportDone"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRACK -->
+  <section class="view" id="v-track">
+    <div class="card">
+      <h2>Track my case</h2>
+      <form id="trackForm" class="row" style="margin-top:14px">
+        <input id="tRef" placeholder="Reference number, for example RSC-PHC-2026-000118" style="flex:1 1 280px" autocomplete="off">
+        <button type="submit">Find</button>
+      </form>
+      <p class="small muted" style="margin:8px 0 0">Sample numbers to try: <span id="sampleRefs"></span></p>
+      <div id="trackOut"></div>
+    </div>
+  </section>
+
+  <!-- DIRECTORY -->
+  <section class="view" id="v-directory">
+    <h2>Find a government service</h2>
+    <div class="row" style="margin-top:16px">
+      <input id="dSearch" placeholder="Search, for example birth, water, refuse" style="flex:1 1 280px">
+      <select id="dMda" style="flex:0 1 300px" aria-label="Filter by ministry or agency"></select>
+    </div>
+    <p class="small muted" style="margin:8px 0 0">Entries, offices and fees here are sample content. In the real system each MDA publishes its own.</p>
+    <div class="dir" id="dirList"></div>
+  </section>
+
+  <!-- ALERTS -->
+  <section class="view" id="v-alerts">
+    <div class="grid2">
+      <div>
+        <h2>Alerts</h2>
+        <p class="small muted" style="margin:6px 0 0">Sample alerts only. None of these are real notices.</p>
+        <div class="row" style="margin-top:14px"><select id="aLga" aria-label="Show alerts for LGA" style="max-width:320px"></select></div>
+        <div id="alertList" class="alerts"></div>
+      </div>
+      <form id="subForm" class="card" novalidate>
+        <h3>Get alerts for your area</h3>
+        <label for="sLga">Your LGA</label><select id="sLga"></select>
+        <label>Topics</label>
+        <div class="chips" id="topicChips" role="group" aria-label="Topics"></div>
+        <label for="sChan">Send them by</label>
+        <select id="sChan"><option>WhatsApp</option><option>SMS</option><option>App notification</option></select>
+        <label for="sPhone">Phone number</label><input id="sPhone" inputmode="tel" placeholder="080...">
+        <p id="subMsg" class="small" style="min-height:1.4em;margin:10px 0"></p>
+        <button type="submit">Subscribe</button>
+        <p class="small muted" style="margin:10px 0 0">Reply STOP at any time to unsubscribe. In this prototype nothing is sent.</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section class="view" id="v-dashboard">
+    <div class="dash-head">
+      <div>
+        <h2 id="dTitle">Statewide</h2>
+        <p class="muted small" style="margin:6px 0 0">Sample data, invented for this prototype. No figure here is a real Rivers State statistic.</p>
+      </div>
+      <div class="row">
+        <select id="role" aria-label="View as" style="width:auto"><option value="gov">Governor's Office (statewide)</option><option value="mda">MDA view</option><option value="lga">LGA chairman view</option></select>
+        <select id="roleMda" aria-label="Choose MDA" style="width:auto" hidden></select>
+        <select id="roleLga" aria-label="Choose LGA" style="width:auto" hidden></select>
+      </div>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="grid2">
+      <div>
+        <h3>Escalated and needing attention</h3>
+        <p class="small muted" style="margin:4px 0 10px">Open cases past their deadline, highest escalation level first.</p>
+        <div id="escList"></div>
+      </div>
+      <div>
+        <h3 id="byTitle">Open cases by LGA</h3>
+        <div id="byLga" style="margin-top:10px"></div>
+      </div>
+    </div>
+    <div class="sec">
+      <h3>Performance by ministry or agency</h3>
+      <div class="scroll" style="margin-top:10px"><table id="mdaTable"></table></div>
+    </div>
+    <div class="sec">
+      <div class="dash-head"><h3>All cases</h3>
+        <div class="row"><select id="fStatus" aria-label="Filter by status" style="width:auto"><option value="">Every status</option><option>Open</option><option>Escalated</option><option>Resolved</option></select></div>
+      </div>
+      <table class="stack" id="caseTable" style="margin-top:10px"></table>
+      <p class="small muted" id="caseMore"></p>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">Rivers State Citizen Connect, a design prototype. All cases, alerts, offices and figures are invented sample data. Reference codes for LGAs are illustrative. For a life-threatening emergency call 112.</div></footer>
+
+<dialog id="caseDlg"><div class="dlg" id="caseBody"></div></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LGAS=[['Abua/Odual','ABU'],['Ahoada East','AHE'],['Ahoada West','AHW'],['Akuku-Toru','AKT'],['Andoni','AND'],['Asari-Toru','ASA'],['Bonny','BON'],['Degema','DEG'],['Eleme','ELE'],['Emohua','EMO'],['Etche','ETC'],['Gokana','GOK'],['Ikwerre','IKW'],['Khana','KHA'],['Obio/Akpor','OBA'],['Ogba/Egbema/Ndoni','OGB'],['Ogu/Bolo','OGU'],['Okrika','OKR'],['Omuma','OMU'],['Opobo/Nkoro','OPO'],['Oyigbo','OYI'],['Port Harcourt','PHC'],['Tai','TAI']];
+const code=n=>(LGAS.find(l=>l[0]===n)||['','GEN'])[1];
+const CATS=[
+ {id:'roads',name:'Roads and bridges',mda:'Ministry of Works',pr:'P3'},
+ {id:'drain',name:'Drainage and flooding',mda:'Ministry of Environment',pr:'P2'},
+ {id:'water',name:'Water supply',mda:'Water services agency',pr:'P2'},
+ {id:'light',name:'Streetlights',mda:'Ministry of Works',pr:'P3'},
+ {id:'waste',name:'Refuse collection',mda:'Waste management agency',pr:'P3'},
+ {id:'health',name:'Health facility',mda:'Ministry of Health',pr:'P2'},
+ {id:'school',name:'Public school',mda:'Ministry of Education',pr:'P2'},
+ {id:'conduct',name:'Staff conduct',mda:'Office of the MDA head',pr:'P2'},
+ {id:'lga',name:'LGA services',mda:'LGA council',pr:'P3'},
+ {id:'info',name:'Information request',mda:'Ministry of Information',pr:'P4'}];
+const MDAS=[...new Set(CATS.map(c=>c.mda))];
+const SLA={P1:{ack:'4 hours',days:3},P2:{ack:'1 working day',days:14},P3:{ack:'2 working days',days:28},P4:{ack:'2 working days',days:14}};
+const LEVELS=['On track','Reminder to officer','Escalated to supervisor','Escalated to MDA head','Escalated to Governor\u2019s Office'];
+const today=new Date();today.setHours(12,0,0,0);
+const dayMs=864e5;
+const fmt=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+const ago=n=>new Date(today.getTime()-n*dayMs);
+
+// seeded sample cases
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const pick=a=>a[Math.floor(rnd()*a.length)];
+const DESCS={roads:['Large pothole at a junction, cars swerving into the other lane','Bridge railing broken on one side','Road washed out after heavy rain'],drain:['Main drain blocked with refuse, street floods after rain','Culvert collapsed, water entering homes','Canal overgrown and not flowing'],water:['Public tap dry for two weeks','Burst pipe wasting water on the road','Borehole pump not working'],light:['Streetlights off along the whole street','Pole leaning dangerously after a storm'],waste:['Refuse not collected for three weeks','Illegal dump site growing beside the school'],health:['Health centre has no running water','Clinic closed during posted hours'],school:['Classroom roof leaking','No teacher for the senior class this term'],conduct:['Officer asked for money to process a form'],lga:['Market toilets locked and not maintained','Birth registration office closed on a weekday'],info:['How do I apply for a building permit?']};
+const cases=[];
+const gseq={};
+const mkRef=(lga,y)=>{const c=code(lga);let r;do{gseq[c]=(gseq[c]||100)+1+Math.floor(rnd()*30);r='RSC-'+c+'-'+y+'-'+String(gseq[c]).padStart(6,'0')}while(cases.some(x=>x.ref===r));return r};
+const weight=['Port Harcourt','Port Harcourt','Port Harcourt','Obio/Akpor','Obio/Akpor','Obio/Akpor','Eleme','Oyigbo','Ikwerre','Etche','Okrika','Khana','Gokana','Degema','Bonny','Ahoada East','Ahoada West','Andoni','Emohua','Abua/Odual','Akuku-Toru','Asari-Toru','Ogba/Egbema/Ndoni','Ogu/Bolo','Omuma','Opobo/Nkoro','Tai'];
+for(let i=0;i<96;i++){
+  const cat=pick(CATS);const lga=pick(weight);const age=Math.floor(rnd()*45)+1;
+  let pr=cat.pr;if(cat.id==='roads'&&rnd()<.12)pr='P1';if(cat.id==='drain'&&rnd()<.15)pr='P1';
+  const created=ago(age);const lim=SLA[pr].days;
+  const r=rnd();let status,closed=null,rating=null;
+  if(r<.55){const took=Math.max(1,Math.round(rnd()*lim*1.6));if(took<age){status='Resolved';closed=new Date(created.getTime()+took*dayMs);rating=1+Math.floor(rnd()*5);if(took<=lim&&rating<3)rating+=2;}else status='In progress'}
+  else status=r<.7?'Assigned':'In progress';
+  cases.push({ref:mkRef(lga,created.getFullYear()),cat:cat.id,mda:cat.mda,lga,ward:'',desc:pick(DESCS[cat.id]),pr,status,created,closed,rating,channel:pick(['WhatsApp','WhatsApp','SMS/USSD','Web','App']),anon:rnd()<.3,linked:rnd()<.15?Math.floor(rnd()*8)+2:0});
+}
+cases.sort((a,b)=>b.created-a.created);
+
+const catOf=id=>CATS.find(c=>c.id===id);
+const ageDays=c=>Math.max(0,Math.floor(((c.closed||today)-c.created)/dayMs));
+function level(c){if(c.status==='Resolved')return -1;const lim=SLA[c.pr].days,a=ageDays(c);
+  if(a>3*lim||(c.pr==='P1'&&a>lim))return 4;if(a>2*lim)return 3;if(a>lim)return 2;if(a>.75*lim)return 1;return 0}
+const isOpen=c=>c.status!=='Resolved';
+const onTime=c=>c.status==='Resolved'&&ageDays(c)<=SLA[c.pr].days;
+function statusPill(c){const l=level(c);if(c.status==='Resolved')return '<span class="pill st-res">Resolved</span>';if(l>=2)return '<span class="pill st-esc">'+esc(LEVELS[l])+'</span>';return '<span class="pill">'+esc(c.status)+'</span>'}
+const prPill=p=>'<span class="pill '+(p==='P1'?'p1':p==='P2'?'p2':'')+'">'+p+'</span>';
+
+// state kept across reloads of a new version
+let state={added:[],view:'home'};
+function applyState(d){if(d&&Array.isArray(d.added)){d.added.forEach(a=>{const c={...a,created:new Date(a.created),closed:a.closed?new Date(a.closed):null};if(!cases.find(x=>x.ref===c.ref))cases.unshift(c)});state.added=d.added}
+  if(d&&d.resolved)d.resolved.forEach(r=>{const c=cases.find(x=>x.ref===r.ref);if(c){c.status='Resolved';c.closed=new Date(r.closed)}});state.resolved=d?.resolved||[]}
+function snap(){return {added:state.added,resolved:state.resolved||[]}}
+function save(){try{localStorage.setItem('rscc-proto',JSON.stringify(snap()))}catch(e){}}
+
+function toast(t){const el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',3200)}
+
+// selects
+const lgaOpts=(first)=>(first?'<option value="">'+first+'</option>':'')+LGAS.map(l=>'<option>'+esc(l[0])+'</option>').join('');
+$('fLga').innerHTML=lgaOpts('Choose your LGA');$('sLga').innerHTML=lgaOpts('Choose your LGA');$('aLga').innerHTML=lgaOpts('All LGAs');$('roleLga').innerHTML=lgaOpts('');
+$('dMda').innerHTML='<option value="">All ministries and agencies</option>'+MDAS.map(m=>'<option>'+esc(m)+'</option>').join('');
+$('roleMda').innerHTML=MDAS.map(m=>'<option>'+esc(m)+'</option>').join('');
+
+// REPORT
+let cat='';
+$('catChips').innerHTML=CATS.map(c=>'<button type="button" class="chip" aria-pressed="false" data-c="'+c.id+'">'+esc(c.name)+'</button>').join('');
+$('catChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.c;for(const x of $('catChips').children)x.setAttribute('aria-pressed',x===b);routePreview()});
+function routePreview(){const c=catOf(cat);if(!c)return;const pr=$('fRisk').checked?'P1':c.pr;const lga=$('fLga').value;
+  $('routePreview').innerHTML='Owner: <b>'+esc(c.id==='lga'&&lga?lga+' LGA council':c.mda)+'</b>'+(lga&&c.id!=='lga'?', '+esc(lga)+' desk':'')+'<br>Priority '+prPill(pr)+' Acknowledge within '+esc(SLA[pr].ack)+', resolve within '+SLA[pr].days+' days.'+(c.id==='conduct'?'<br>Conduct complaints skip the officer\u2019s own unit.':'')}
+$('fLga').addEventListener('change',routePreview);$('fRisk').addEventListener('change',routePreview);
+$('reportForm').addEventListener('submit',e=>{e.preventDefault();
+  const lga=$('fLga').value,desc=$('fDesc').value.trim();
+  if(!cat||!lga||desc.length<10){$('formErr').textContent='Please choose a category and LGA, and describe the problem in a sentence or two.';return}
+  $('formErr').textContent='';const c=catOf(cat);const risk=$('fRisk').checked;const pr=risk?'P1':c.pr;
+  const nc={ref:mkRef(lga,today.getFullYear()),cat,mda:c.id==='lga'?'LGA council':c.mda,lga,ward:$('fWard').value.trim(),desc,pr,status:'Received',created:new Date(),closed:null,rating:null,channel:'Web',anon:!$('fPhone').value.trim(),linked:0,mine:true,photo:!!$('fPhoto').files.length};
+  cases.unshift(nc);state.added.unshift({...nc,created:nc.created.toISOString()});save();
+  $('reportDone').innerHTML='<div class="success"><span>Your report is in. Your reference number is</span><b class="ref">'+esc(nc.ref)+'</b><span>'+(nc.anon?'You reported anonymously, so keep this number to track it.':'Updates will come to the phone number you gave.')+'</span>'+(risk?'<p style="margin:10px 0 0"><b>If anyone is in danger now, call 112.</b> This report has also been flagged as urgent.</p>':'')+'<div class="row" style="margin-top:12px"><button type="button" id="goTrack">Track this case</button></div></div>';
+  $('goTrack').onclick=()=>{$('tRef').value=nc.ref;location.hash='#track';showCase(nc.ref)};
+  e.target.reset();cat='';for(const x of $('catChips').children)x.setAttribute('aria-pressed','false');
+  toast('Report submitted: '+nc.ref)});
+
+// TRACK
+function timeline(c){const ev=[];const lim=SLA[c.pr].days;const off=n=>new Date(c.created.getTime()+n*dayMs);
+  ev.push([c.created,'Received on '+c.channel+(c.photo?', with a photo':''),'']);
+  if(c.status!=='Received'){ev.push([off(c.pr==='P1'?0:1),'Assigned to '+(c.cat==='lga'?c.lga+' LGA council':c.mda+', '+c.lga+' desk'),'']);}
+  if(c.status==='In progress'||c.status==='Resolved'){ev.push([off(Math.min(3,ageDays(c))),'Officer visited and started work','']);}
+  if(c.linked)ev.push([off(2),c.linked+' other residents reported the same problem and were linked to this case','']);
+  const l=level(c);if(l>=2){for(const k of (c.pr==='P1'&&l===4?[2,4]:[2,3,4].filter(k=>k<=l))){const at=k===2?lim:k===3?2*lim:(c.pr==='P1'?lim:3*lim);ev.push([off(at),LEVELS[k],'esc'])}}
+  if(c.status==='Resolved')ev.push([c.closed,'Resolved and closed'+(c.rating?'. Resident rated it '+c.rating+' out of 5':''),'']);
+  return '<ol class="timeline">'+ev.sort((a,b)=>a[0]-b[0]).map(x=>'<li class="'+x[2]+'"><b>'+esc(fmt(x[0]))+'</b><br>'+esc(x[1])+'</li>').join('')+'</ol>'}
+function showCase(ref){const c=cases.find(x=>x.ref.toUpperCase()===ref.trim().toUpperCase());const out=$('trackOut');
+  if(!c){out.innerHTML='<p style="margin-top:16px">No case found with that number. Check the letters and digits, or try one of the sample numbers.</p>';return}
+  const lim=SLA[c.pr].days,a=ageDays(c),pct=Math.min(100,a/lim*100);
+  out.innerHTML='<div class="grid2" style="margin-top:20px"><div><div class="row">'+statusPill(c)+prPill(c.pr)+'<span class="pill">'+esc(catOf(c.cat).name)+'</span></div><h3 style="margin-top:12px">'+esc(c.ref)+'</h3><p>'+esc(c.desc)+'</p><dl class="dl"><dt>LGA</dt><dd>'+esc(c.lga)+(c.ward?', '+esc(c.ward):'')+'</dd><dt>Owner</dt><dd>'+esc(c.mda)+'</dd><dt>Reported</dt><dd>'+esc(fmt(c.created))+'</dd><dt>Target</dt><dd>Resolve within '+lim+' days</dd></dl><p class="small" style="margin:16px 0 6px">'+(c.status==='Resolved'?'Resolved in '+a+' days':'Day '+a+' of '+lim)+'</p><div class="bar"><i class="'+(a>lim?'late':'')+'" style="width:'+pct+'%"></i></div>'+(c.status==='Resolved'?rateBox(c):'')+'</div><div><h3>History</h3>'+timeline(c)+'</div></div>';
+  const rb=$('rateBox');if(rb)rb.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;c.rating=+b.dataset.r;showCase(c.ref);toast('Thank you. Your rating helps the State judge this office.')})}
+function rateBox(c){if(c.rating)return '<p class="small muted" style="margin-top:14px">You rated this '+c.rating+' out of 5.</p>';return '<div id="rateBox" style="margin-top:16px"><p class="small" style="margin:0 0 6px"><b>How satisfied are you with how this was handled?</b></p><div class="chips">'+[1,2,3,4,5].map(n=>'<button type="button" class="chip" data-r="'+n+'">'+n+'</button>').join('')+'</div></div>'}
+$('trackForm').addEventListener('submit',e=>{e.preventDefault();showCase($('tRef').value)});
+const sampleR=[cases.find(c=>level(c)>=3),cases.find(c=>c.status==='Resolved'),cases.find(c=>isOpen(c)&&level(c)<1)].filter(Boolean);
+$('sampleRefs').innerHTML=sampleR.map(c=>'<a href="#track" data-ref="'+esc(c.ref)+'">'+esc(c.ref)+'</a>').join(', ');
+$('sampleRefs').addEventListener('click',e=>{const a=e.target.closest('[data-ref]');if(!a)return;e.preventDefault();$('tRef').value=a.dataset.ref;showCase(a.dataset.ref)});
+
+// DIRECTORY (sample content)
+const SERVICES=[
+ {n:'Report a blocked drain or flooding',m:'Ministry of Environment',w:'Through Citizen Connect, or the ministry\u2019s zonal office',h:'Mon to Fri, 8am to 4pm',d:'Location and a photo if possible',f:'Free',t:'Priority 2: 14 days'},
+ {n:'Request a road repair',m:'Ministry of Works',w:'Through Citizen Connect',h:'Any time online',d:'Location of the fault',f:'Free',t:'Priority 3: 28 days'},
+ {n:'New water connection',m:'Water services agency',w:'Agency customer office',h:'Mon to Fri, 8am to 3pm',d:'Proof of address, building plan approval',f:'Published by the agency',t:'Published by the agency'},
+ {n:'Report a burst pipe',m:'Water services agency',w:'Through Citizen Connect',h:'Any time online',d:'Location',f:'Free',t:'Priority 2: 14 days'},
+ {n:'Refuse collection schedule',m:'Waste management agency',w:'Online, by LGA and ward',h:'Any time online',d:'None',f:'Free',t:'Immediate'},
+ {n:'Find a primary health centre',m:'Ministry of Health',w:'Directory by LGA and ward',h:'Varies by centre',d:'None',f:'Free',t:'Immediate'},
+ {n:'School admission enquiry',m:'Ministry of Education',w:'School or LGA education office',h:'Mon to Fri, 8am to 2pm',d:'Birth certificate, previous school report',f:'Free in public schools',t:'Published by the ministry'},
+ {n:'Birth registration',m:'LGA council',w:'LGA registry office',h:'Mon to Fri, 8am to 4pm',d:'Hospital record or sworn statement, parents\u2019 ID',f:'Published by the registry',t:'Published by the registry'},
+ {n:'Market stall and public toilet issues',m:'LGA council',w:'Through Citizen Connect',h:'Any time online',d:'Market name',f:'Free',t:'Priority 3: 28 days'},
+ {n:'Request public information',m:'Ministry of Information',w:'Through Citizen Connect or the ministry',h:'Mon to Fri, 8am to 4pm',d:'What you want to know',f:'Free',t:'Priority 4: 14 days'},
+ {n:'Complain about an officer\u2019s conduct',m:'Office of the MDA head',w:'Through Citizen Connect, can be anonymous',h:'Any time online',d:'Office, date, what happened',f:'Free',t:'Priority 2: 14 days'},
+ {n:'Streetlight fault',m:'Ministry of Works',w:'Through Citizen Connect',h:'Any time online',d:'Street and nearest landmark',f:'Free',t:'Priority 3: 28 days'}];
+function drawDir(){const q=$('dSearch').value.trim().toLowerCase(),m=$('dMda').value;
+  const list=SERVICES.filter(s=>(!m||s.m===m)&&(!q||(s.n+' '+s.m+' '+s.d).toLowerCase().includes(q)));
+  $('dirList').innerHTML=list.length?list.map(s=>'<article class="card"><h3>'+esc(s.n)+'</h3><span class="pill">'+esc(s.m)+'</span><dl class="dl"><dt>Where</dt><dd>'+esc(s.w)+'</dd><dt>Hours</dt><dd>'+esc(s.h)+'</dd><dt>Bring</dt><dd>'+esc(s.d)+'</dd><dt>Fee</dt><dd>'+esc(s.f)+'</dd><dt>Timeline</dt><dd>'+esc(s.t)+'</dd></dl></article>').join(''):'<p>No service matches. Try another word, or report the problem and it will be routed for you.</p>'}
+$('dSearch').addEventListener('input',drawDir);$('dMda').addEventListener('change',drawDir);
+
+// ALERTS (sample)
+const ALERTS=[
+ {t:'Flood watch for riverside communities',s:'h',topic:'Flood',lgas:['Ahoada West','Abua/Odual','Ogba/Egbema/Ndoni'],d:0,b:'Sample alert. River levels are rising after heavy rain upstream. Move valuables to higher ground and follow instructions from your LGA emergency desk.',src:'State Emergency Management Agency'},
+ {t:'Water supply interruption',s:'m',topic:'Water',lgas:['Port Harcourt'],d:1,b:'Sample alert. Planned repairs on a main line. Supply in parts of the city is reduced for 48 hours.',src:'Water services agency'},
+ {t:'Lane closure for drainage works',s:'m',topic:'Road closures',lgas:['Obio/Akpor'],d:2,b:'Sample alert. One lane closed on a stretch of road while a culvert is replaced. Expect delays at peak hours.',src:'Ministry of Works'},
+ {t:'Hand-washing reminder during the rainy season',s:'l',topic:'Health',lgas:[],d:4,b:'Sample alert. Boil or treat drinking water and wash hands with soap. Visit a health centre for diarrhoea that does not stop.',src:'Ministry of Health'},
+ {t:'Town hall on Citizen Connect',s:'l',topic:'Public notices',lgas:['Khana','Gokana'],d:6,b:'Sample notice. Residents are invited to learn how to report problems by WhatsApp and USSD.',src:'Ministry of Information'}];
+const TOPICS=['Flood','Health','Security','Road closures','Water','Public notices'];
+const alertHtml=a=>'<article class="alrt sev-'+a.s+'"><span class="small muted">'+esc(a.topic)+' \u00b7 '+esc(a.lgas.length?a.lgas.join(', '):'Whole State')+' \u00b7 '+esc(fmt(ago(a.d)))+'</span><h3>'+esc(a.t)+'</h3><p style="margin:0">'+esc(a.b)+'</p><p class="small muted" style="margin:6px 0 0">From '+esc(a.src)+'. Approved by two officers.</p></article>';
+function drawAlerts(){const l=$('aLga').value;const list=ALERTS.filter(a=>!l||!a.lgas.length||a.lgas.includes(l));$('alertList').innerHTML=list.map(alertHtml).join('')||'<p>No current alerts for this LGA.</p>'}
+$('aLga').addEventListener('change',drawAlerts);
+$('homeAlerts').innerHTML=ALERTS.slice(0,3).map(alertHtml).join('');
+$('alertCount').textContent=ALERTS.length+' alerts';
+$('topicChips').innerHTML=TOPICS.map(t=>'<button type="button" class="chip" aria-pressed="'+(t==='Flood'||t==='Health')+'">'+esc(t)+'</button>').join('');
+$('topicChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')});
+$('subForm').addEventListener('submit',e=>{e.preventDefault();const l=$('sLga').value;const ts=[...$('topicChips').children].filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.textContent);
+  if(!l||!ts.length){$('subMsg').textContent='Choose your LGA and at least one topic.';return}
+  $('subMsg').textContent='Subscribed to '+ts.join(', ').toLowerCase()+' alerts for '+l+' by '+$('sChan').value+'. In this prototype nothing is sent.'});
+
+// DASHBOARD
+function scope(){const r=$('role').value;if(r==='mda')return cases.filter(c=>c.mda===$('roleMda').value);if(r==='lga')return cases.filter(c=>c.lga===$('roleLga').value);return cases}
+function drawDash(){const r=$('role').value;$('roleMda').hidden=r!=='mda';$('roleLga').hidden=r!=='lga';
+  $('dTitle').textContent=r==='gov'?'Statewide, all 23 LGAs':r==='mda'?$('roleMda').value:$('roleLga').value+' LGA';
+  const S=scope();const open=S.filter(isOpen),res=S.filter(c=>c.status==='Resolved');
+  const ot=res.length?Math.round(res.filter(onTime).length/res.length*100):0;
+  const avg=res.length?(res.reduce((s,c)=>s+ageDays(c),0)/res.length).toFixed(1):'0';
+  const rated=res.filter(c=>c.rating);const sat=rated.length?(rated.reduce((s,c)=>s+c.rating,0)/rated.length).toFixed(1):'\u2013';
+  const gov=open.filter(c=>level(c)===4).length;
+  $('kpis').innerHTML=[[open.length,'Open cases'],[ot+'%','Resolved on time'],[avg,'Average days to resolve'],[sat,'Satisfaction, out of 5'],[gov,'Escalated to Governor\u2019s Office',gov>0]].map(k=>'<div class="kpi'+(k[2]?' warn':'')+'"><b>'+esc(k[0])+'</b><span>'+esc(k[1])+'</span></div>').join('');
+  const escd=open.filter(c=>level(c)>=2).sort((a,b)=>level(b)-level(a)||ageDays(b)-ageDays(a)).slice(0,6);
+  $('escList').innerHTML=escd.length?escd.map(c=>'<div class="card click" data-ref="'+esc(c.ref)+'" style="padding:14px;margin-bottom:10px;cursor:pointer"><div class="row">'+statusPill(c)+prPill(c.pr)+'<span class="small muted">'+ageDays(c)+' days open, target '+SLA[c.pr].days+'</span></div><p style="margin:6px 0 0"><b>'+esc(catOf(c.cat).name)+'</b> in '+esc(c.lga)+': '+esc(c.desc)+'</p><p class="small muted" style="margin:4px 0 0">'+esc(c.mda)+' \u00b7 '+esc(c.ref)+'</p></div>').join(''):'<p class="muted">Nothing past its deadline.</p>';
+  // by LGA or by category
+  let groups;if(r==='lga'){$('byTitle').textContent='Open cases by category';groups=CATS.map(c=>[c.name,open.filter(x=>x.cat===c.id).length])}
+  else{$('byTitle').textContent='Open cases by LGA';groups=LGAS.map(l=>[l[0],open.filter(x=>x.lga===l[0]).length])}
+  groups.sort((a,b)=>b[1]-a[1]);const mx=Math.max(1,...groups.map(g=>g[1]));
+  $('byLga').innerHTML=groups.map(g=>'<div class="lga"><span>'+esc(g[0])+'</span><div class="bar"><i style="width:'+(g[1]/mx*100)+'%"></i></div><span class="num" style="text-align:right">'+g[1]+'</span></div>').join('');
+  // MDA table
+  const rows=MDAS.map(m=>{const s=S.filter(c=>c.mda===m),rs=s.filter(c=>c.status==='Resolved'),rt=rs.filter(c=>c.rating);return {m,open:s.filter(isOpen).length,res:rs.length,ot:rs.length?Math.round(rs.filter(onTime).length/rs.length*100):null,esc:s.filter(c=>level(c)>=2).length,sat:rt.length?(rt.reduce((a,c)=>a+c.rating,0)/rt.length).toFixed(1):null}}).filter(x=>x.open+x.res>0).sort((a,b)=>(a.ot??101)-(b.ot??101));
+  $('mdaTable').innerHTML='<thead><tr><th class="name">Ministry or agency</th><th class="num">Open</th><th class="num">Resolved</th><th class="num">On time</th><th class="num">Overdue</th><th class="num">Rating</th></tr></thead><tbody>'+rows.map(x=>'<tr><td class="name">'+esc(x.m)+'</td><td class="num">'+x.open+'</td><td class="num">'+x.res+'</td><td class="num"'+(x.ot!==null&&x.ot<60?' style="color:var(--coral);font-weight:600"':'')+'>'+(x.ot===null?'\u2013':x.ot+'%')+'</td><td class="num">'+x.esc+'</td><td class="num">'+(x.sat??'\u2013')+'</td></tr>').join('')+'</tbody>';
+  drawCases()}
+function drawCases(){const f=$('fStatus').value;let S=scope();
+  if(f==='Open')S=S.filter(c=>isOpen(c)&&level(c)<2);else if(f==='Escalated')S=S.filter(c=>isOpen(c)&&level(c)>=2);else if(f==='Resolved')S=S.filter(c=>c.status==='Resolved');
+  const shown=S.slice(0,25);
+  $('caseTable').innerHTML='<thead><tr><th>Reference</th><th>Problem</th><th>LGA</th><th>Owner</th><th>Priority</th><th>Status</th><th class="num">Days</th></tr></thead><tbody>'+shown.map(c=>'<tr class="click" data-ref="'+esc(c.ref)+'" tabindex="0"><td>'+esc(c.ref)+(c.mine?' <span class="pill">New</span>':'')+'</td><td>'+esc(catOf(c.cat).name)+'</td><td>'+esc(c.lga)+'</td><td>'+esc(c.mda)+'</td><td>'+prPill(c.pr)+'</td><td>'+statusPill(c)+'</td><td class="num">'+ageDays(c)+'</td></tr>').join('')+'</tbody>';
+  $('caseMore').textContent=S.length>25?'Showing the 25 newest of '+S.length+' cases. Select a case to open it.':'Select a case to open it.'}
+function openCase(ref){const c=cases.find(x=>x.ref===ref);if(!c)return;const l=level(c);
+  $('caseBody').innerHTML='<div class="row" style="justify-content:space-between"><h3>'+esc(c.ref)+'</h3><button type="button" class="ghost" id="dlgClose">Close</button></div><div class="row" style="margin-top:8px">'+statusPill(c)+prPill(c.pr)+'<span class="pill">'+esc(c.channel)+'</span>'+(c.anon?'<span class="pill">Anonymous</span>':'')+'</div><p>'+esc(c.desc)+'</p><dl class="dl"><dt>LGA</dt><dd>'+esc(c.lga)+(c.ward?', '+esc(c.ward):'')+'</dd><dt>Owner</dt><dd>'+esc(c.mda)+'</dd><dt>Escalation</dt><dd>'+(l<0?'Closed':esc(LEVELS[l]))+'</dd><dt>Reporter</dt><dd>'+(c.anon?'Anonymous':'Contact hidden. Revealing it is logged.')+'</dd>'+(c.linked?'<dt>Linked</dt><dd>'+c.linked+' duplicate reports</dd>':'')+'</dl>'+timeline(c)+(isOpen(c)?'<div class="row" style="margin-top:8px"><button type="button" id="dlgResolve">Mark resolved</button><span class="small muted">Prototype action: the resident would be asked to rate the service.</span></div>':'');
+  const d=$('caseDlg');d.showModal();$('dlgClose').onclick=()=>d.close();
+  const rb=$('dlgResolve');if(rb)rb.onclick=()=>{c.status='Resolved';c.closed=new Date();(state.resolved=state.resolved||[]).push({ref:c.ref,closed:c.closed.toISOString()});save();d.close();drawDash();toast(c.ref+' marked resolved')}}
+document.addEventListener('click',e=>{const t=e.target.closest('#v-dashboard [data-ref]');if(t)openCase(t.dataset.ref)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'){const t=e.target.closest&&e.target.closest('#v-dashboard tr[data-ref]');if(t)openCase(t.dataset.ref)}});
+$('caseDlg').addEventListener('click',e=>{if(e.target===$('caseDlg'))$('caseDlg').close()});
+for(const id of ['role','roleMda','roleLga'])$(id).addEventListener('change',drawDash);
+$('fStatus').addEventListener('change',drawCases);
+
+// ROUTER
+const VIEWS=['home','report','track','directory','alerts','dashboard'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';
+  for(const x of VIEWS)$('v-'+x).classList.toggle('on',x===v);
+  for(const a of document.querySelectorAll('nav a')){if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+  $('hero').style.display=v==='home'?'':'none';
+  if(v==='dashboard')drawDash();if(v==='directory')drawDir();if(v==='alerts')drawAlerts();
+  if(v!=='home')window.scrollTo(0,0)}
+addEventListener('hashchange',route);
+
+function start(d){let saved=d;if(!saved||!saved.added){try{saved=JSON.parse(localStorage.getItem('rscc-proto')||'null')}catch(e){saved=null}}
+  if(saved)applyState(saved);route()}
+const hot=window.claude?.hot;
+if(hot){hot.snapshot(()=>snap());hot.ready?hot.ready(start):start(hot.data??{})}else start({});
+}
+</script>
+</body>
+</html>
